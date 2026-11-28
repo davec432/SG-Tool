@@ -56,6 +56,11 @@ button:disabled{opacity:.5;cursor:default}
 summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px}summary::-webkit-details-marker{display:none}summary::after{content:"\25BE";font-size:18px;color:var(--mute)}details[open] summary::after{content:"\25B4"}
 .cb{border-top:1px solid var(--rule);padding:14px 0}.cb:first-child{border-top:0}.cb .meta{font-size:13px;color:var(--mute);margin:0 0 6px}.cb input{margin-bottom:8px}.cb textarea{min-height:96px}.cb .row{margin-top:8px}
 h3.sub{margin:8px 0 0;padding-top:12px;border-top:1px solid var(--rule)}
+.plus{min-width:48px;font-size:22px;font-weight:500;padding:0;color:var(--acc);border-style:dashed}
+.newb{background:var(--soft);border:1px solid var(--rule);border-radius:12px;padding:14px;margin-top:10px}
+.newb .nbh{font-weight:700;margin:0 0 10px}.newb input:not([type=checkbox]){margin-bottom:10px}.newb textarea{min-height:96px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0 0}.chk input{width:20px;height:20px}
+.err{color:var(--bad);font-size:14px;margin:8px 0 0;min-height:0}.err:empty{display:none}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .sh label{margin:0}
 .sh .mic{min-height:44px;padding:0 14px}
@@ -78,7 +83,8 @@ th{font-size:14px;color:var(--mute);font-weight:500}
 td.pc{font-weight:700;font-size:18px}
 td.pc.hi{color:var(--bad)}
 @media(max-width:440px){th,td{padding:9px 3px;font-size:14px}td.pc{font-size:16px}th{font-size:12px}}
-pre{white-space:pre-wrap;font:inherit;background:var(--soft);border:1px solid var(--rule);border-radius:10px;padding:14px;margin:0}
+#final{min-height:160px;line-height:1.55}
+#editedRow{margin-top:8px}
 .note{font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -90,10 +96,10 @@ pre{white-space:pre-wrap;font:inherit;background:var(--soft);border:1px solid va
 
 
   <section class="panel p-notes">
-    <div class="sec"><div class="sh"><label for="obs">Observation</label><button class="mic" type="button" data-t="obs"><span class="dot"></span><span class="mt">Speak</span></button></div><textarea id="obs"></textarea></div>
-    <div class="sec"><div class="sh"><label for="act">Action</label><button class="mic" type="button" data-t="act"><span class="dot"></span><span class="mt">Speak</span></button></div><textarea id="act" style="min-height:260px"></textarea><div class="row qa" data-box="act" style="margin-top:8px"></div></div>
-    <div class="sec"><div class="sh"><label for="aff">Affordability Information</label><button class="mic" type="button" data-t="aff"><span class="dot"></span><span class="mt">Speak</span></button></div><textarea id="aff"></textarea></div>
-    <div class="sec"><div class="sh"><label for="out">Outcome</label><button class="mic" type="button" data-t="out"><span class="dot"></span><span class="mt">Speak</span></button></div><textarea id="out"></textarea><div class="row qa" data-box="out" style="margin-top:8px"></div></div>
+    <div class="sec"><div class="sh"><label for="obs">Observation</label><button class="mic" type="button" data-t="obs"><span class="dot"></span><span class="mt">Speak</span></button></div><textarea id="obs" spellcheck="true"></textarea><div class="row qa" data-box="obs" style="margin-top:8px"></div></div>
+    <div class="sec"><div class="sh"><label for="act">Action</label><button class="mic" type="button" data-t="act"><span class="dot"></span><span class="mt">Speak</span></button></div><textarea id="act" spellcheck="true" style="min-height:260px"></textarea><div class="row qa" data-box="act" style="margin-top:8px"></div></div>
+    <div class="sec"><div class="sh"><label for="aff">Affordability Information</label><button class="mic" type="button" data-t="aff"><span class="dot"></span><span class="mt">Speak</span></button></div><textarea id="aff" spellcheck="true"></textarea></div>
+    <div class="sec"><div class="sh"><label for="out">Outcome</label><button class="mic" type="button" data-t="out"><span class="dot"></span><span class="mt">Speak</span></button></div><textarea id="out" spellcheck="true"></textarea><div class="row qa" data-box="out" style="margin-top:8px"></div></div>
     <p class="hint">Speak or type straight into each section.</p>
   </section>
 
@@ -114,7 +120,8 @@ pre{white-space:pre-wrap;font:inherit;background:var(--soft);border:1px solid va
 
   <section class="panel p-paste">
     <h2>Ready to paste</h2>
-    <pre id="final"></pre>
+    <textarea id="final" spellcheck="true" lang="en-GB" autocapitalize="sentences" aria-label="Ready to paste note"></textarea>
+    <div class="row" id="editedRow" hidden><span class="note">You’ve edited the note here, so changes above won’t update it.</span><button type="button" id="rebuild">Rebuild note</button></div>
     <div class="row">
       <button id="copy" class="pri" type="button">Copy note</button>
       <button id="clear" type="button">Start new note</button>
@@ -127,7 +134,7 @@ pre{white-space:pre-wrap;font:inherit;background:var(--soft);border:1px solid va
       <summary><h2 style="display:inline">Customise buttons</h2></summary>
       <p class="hint">Change a button&rsquo;s name or the wording it adds. Changes save on this device straight away.</p>
       <div id="custList"></div>
-      <div class="row"><button type="button" id="custReset">Reset all to original</button><span id="custMsg" class="note" role="status"></span></div>
+      <div class="row"><button type="button" id="custReset">Reset original buttons</button><span id="custMsg" class="note" role="status"></span></div>
     </details>
   </section>
 
@@ -143,6 +150,7 @@ const gbp=n=>'£'+n.toLocaleString('en-GB',{minimumFractionDigits:Number.isInteg
 const res=n=>(n<0?'-':n>0?'+':'')+gbp(Math.abs(n));
 const pct=n=>Math.abs(n).toLocaleString('en-GB',{maximumFractionDigits:0})+'%';
 
+let finalEdited=false,lastAuto='';
 function calc(){
   const sal=num($('sal').value);
   const tb=$('tb');tb.textContent='';
@@ -158,7 +166,8 @@ function calc(){
   }
   const parts=['Observation: '+$('obs').value.trim(),'','Action: '+$('act').value.trim(),...($('aff').value.trim()?['',$('aff').value.trim()]:[]),'','Outcome: '+$('out').value.trim(),''];
   if($('incSal').checked&&sal)parts.push('Annual salary: '+gbp(sal));
-  $('final').textContent=parts.concat(['Gaming Figures'],lines).join('\n');
+  lastAuto=parts.concat(['Gaming Figures'],lines).join('\n');
+  if(!finalEdited){$('final').value=lastAuto;if(typeof grow==='function')grow($('final'))}
 }
 ['obs','act','aff','out','sal','m1','m3','m12'].forEach(id=>$(id).addEventListener('input',calc));
 $('incSal').addEventListener('change',calc);
@@ -177,25 +186,31 @@ $('incSal').addEventListener('change',calc);
   });
 }
 
-/* Quick-add buttons, customisable and remembered on this phone */
+/* Quick-add buttons: four originals (wording editable) plus any you add with + */
 const DEFAULTS=[
  {id:'PG',box:'act',mode:'start',label:'No signs of PG',text:"The customer was willing to take a break to have the interaction and showed no signs of PG."},
  {id:'FF',box:'act',mode:'end',label:'Friends and Family',text:"The customer confirmed that their friends and family don't have any concerns about their casino visits and level of play."},
  {id:'SRM',box:'act',mode:'para',label:'SRMs',text:"Safer gambling tools have been discussed, such as SENSE, SRMs and leaflets on site, and should they have any issues, they can speak with a member of staff."},
  {id:'BR',box:'out',mode:'end',label:'Continue BR',text:"BR to continue. Customer to be monitored through PBI and RM for high-velocity play; if this occurs, further interactions will take place."}
 ];
-const CKEY='sgtool-buttons';
-let custom={};
-try{custom=JSON.parse(localStorage.getItem(CKEY)||'{}')||{}}catch(e){custom={}}
-const cfg=d=>({...d,...(custom[d.id]||{})});
-const saveCustom=()=>{try{localStorage.setItem(CKEY,JSON.stringify(custom));return true}catch(e){return false}};
+const BOXES={obs:'Observation',act:'Action',out:'Outcome'};
+const CKEY='sgtool-buttons',XKEY='sgtool-extra';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
+let custom=load(CKEY,{}),extra=load(XKEY,[]).filter(x=>x&&BOXES[x.box]&&typeof x.label==='string'&&typeof x.text==='string');
+const cfg=d=>d.extra?d:({...d,...(custom[d.id]||{})});
+const saveCustom=()=>{try{localStorage.setItem(CKEY,JSON.stringify(custom));localStorage.setItem(XKEY,JSON.stringify(extra));return true}catch(e){return false}};
+const allButtons=()=>DEFAULTS.concat(extra.map(x=>({...x,extra:true})));
+const regrowAll=()=>{if(typeof grow==='function')document.querySelectorAll('textarea').forEach(grow)};
 function renderButtons(){
   document.querySelectorAll('.qa').forEach(row=>{
-    row.textContent='';
-    DEFAULTS.filter(d=>d.box===row.dataset.box).forEach(d=>{
+    const box=row.dataset.box;row.textContent='';
+    allButtons().filter(d=>d.box===box).forEach(d=>{
       const b=document.createElement('button');b.type='button';b.textContent=cfg(d).label||d.label;
       b.addEventListener('click',()=>addText(d,row));row.appendChild(b);
     });
+    const plus=document.createElement('button');plus.type='button';plus.className='plus';plus.textContent='+';
+    plus.setAttribute('aria-label','Add a button to '+BOXES[box]);
+    plus.addEventListener('click',()=>openNew(row));row.appendChild(plus);
     const m=document.createElement('span');m.className='note';m.setAttribute('role','status');row.appendChild(m);
   });
 }
@@ -208,34 +223,70 @@ function addText(d,row){
   msg.textContent='Added.';calc();setTimeout(()=>{msg.textContent=''},3000);
   if(typeof grow==='function')grow(o);
 }
+/* the + form */
+function openNew(row){
+  const box=row.dataset.box,ex=row.nextElementSibling;
+  if(ex&&ex.classList.contains('newb')){ex.remove();return}
+  document.querySelectorAll('.newb').forEach(e=>e.remove());
+  const f=document.createElement('div');f.className='newb';
+  const h=document.createElement('p');h.className='nbh';h.textContent='New '+BOXES[box]+' button';
+  const ll=document.createElement('label');ll.textContent='Button';ll.htmlFor='nb-l';
+  const li=document.createElement('input');li.id='nb-l';li.autocomplete='off';
+  const tl=document.createElement('label');tl.textContent='Wording';tl.htmlFor='nb-t';
+  const ta=document.createElement('textarea');ta.id='nb-t';
+  const pl=document.createElement('label');pl.className='chk';const pc=document.createElement('input');pc.type='checkbox';pl.append(pc,document.createTextNode(' Start on a new paragraph'));
+  const err=document.createElement('p');err.className='err';err.setAttribute('role','alert');
+  const r=document.createElement('div');r.className='row';
+  const ok=document.createElement('button');ok.type='button';ok.className='pri';ok.textContent='Add button';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';
+  r.append(ok,cancel);f.append(h,ll,li,tl,ta,pl,err,r);row.after(f);li.focus();
+  const clr=()=>{err.textContent=''};li.addEventListener('input',clr);ta.addEventListener('input',()=>{clr();if(typeof grow==='function')grow(ta)});
+  cancel.addEventListener('click',()=>f.remove());
+  ok.addEventListener('click',()=>{
+    const lab=li.value.trim(),txt=ta.value.trim();
+    if(!lab){err.textContent='Give the button a name.';li.focus();return}
+    if(!txt){err.textContent='Type the wording it should add.';ta.focus();return}
+    extra.push({id:'X'+Date.now().toString(36),box,mode:pc.checked?'para':'end',label:lab,text:txt});
+    const saved=saveCustom();f.remove();renderButtons();renderCustom();
+    const m=document.querySelector('.qa[data-box="'+box+'"] .note');if(m){m.textContent=saved?'Button added.':'Added, but couldn’t save on this device.';setTimeout(()=>{m.textContent=''},3000)}
+  });
+}
 function renderCustom(){
   const list=$('custList');list.textContent='';
-  DEFAULTS.forEach(d=>{
+  allButtons().forEach(d=>{
     const c=cfg(d),wrap=document.createElement('div');wrap.className='cb';
-    
+    if(d.extra){const tag=document.createElement('p');tag.className='meta';tag.textContent='Added by you · '+BOXES[d.box];wrap.appendChild(tag)}
     const ll=document.createElement('label');ll.textContent='Button';ll.htmlFor='cl-'+d.id;
     const li=document.createElement('input');li.id='cl-'+d.id;li.value=c.label;li.autocomplete='off';
     const tl=document.createElement('label');tl.textContent='Wording';tl.htmlFor='ct-'+d.id;
     const ta=document.createElement('textarea');ta.id='ct-'+d.id;ta.value=c.text;
     const row=document.createElement('div');row.className='row';
-    const rb=document.createElement('button');rb.type='button';rb.textContent='Reset this button';
+    const rb=document.createElement('button');rb.type='button';rb.textContent=d.extra?'Delete this button':'Reset this button';
     const st=document.createElement('span');st.className='note';st.setAttribute('role','status');
     row.append(rb,st);
     const upd=()=>{
       const lab=li.value.trim(),txt=ta.value.trim();
-      const o={};if(lab&&lab!==d.label)o.label=lab;if(txt!==d.text)o.text=txt;
-      if(Object.keys(o).length)custom[d.id]=o;else delete custom[d.id];
-      st.textContent=saveCustom()?'Saved.':'Couldn\u2019t save on this device.';
+      if(d.extra){const x=extra.find(e=>e.id===d.id);if(x){if(lab)x.label=lab;x.text=txt}}
+      else{const o={};if(lab&&lab!==d.label)o.label=lab;if(txt!==d.text)o.text=txt;if(Object.keys(o).length)custom[d.id]=o;else delete custom[d.id]}
+      st.textContent=saveCustom()?'Saved.':'Couldn’t save on this device.';
       renderButtons();
     };
     li.addEventListener('input',upd);
     ta.addEventListener('input',()=>{upd();if(typeof grow==='function')grow(ta)});
-    rb.addEventListener('click',()=>{delete custom[d.id];saveCustom();li.value=d.label;ta.value=d.text;st.textContent='Reset.';renderButtons();if(typeof grow==='function')grow(ta)});
+    let armed=false;
+    rb.addEventListener('click',()=>{
+      if(d.extra){
+        if(!armed){armed=true;rb.textContent='Tap again to delete';setTimeout(()=>{armed=false;rb.textContent='Delete this button'},4000);return}
+        extra=extra.filter(e=>e.id!==d.id);saveCustom();renderButtons();renderCustom();regrowAll();return;
+      }
+      delete custom[d.id];saveCustom();li.value=d.label;ta.value=d.text;st.textContent='Reset.';renderButtons();if(typeof grow==='function')grow(ta);
+    });
     wrap.append(ll,li,tl,ta,row);list.appendChild(wrap);
   });
+  if($('cust').open)setTimeout(regrowAll,0);
 }
-$('custReset').addEventListener('click',()=>{custom={};saveCustom();renderCustom();renderButtons();$('custMsg').textContent='All buttons reset.';setTimeout(()=>{$('custMsg').textContent=''},3000)});
-$('cust').addEventListener('toggle',()=>{if($('cust').open&&typeof grow==='function')document.querySelectorAll('#custList textarea').forEach(grow)});
+$('custReset').addEventListener('click',()=>{custom={};saveCustom();renderCustom();renderButtons();$('custMsg').textContent='Original buttons reset. Your added buttons are kept.';setTimeout(()=>{$('custMsg').textContent=''},4000)});
+$('cust').addEventListener('toggle',()=>{if($('cust').open)regrowAll()});
 renderButtons();renderCustom();
 
 document.querySelectorAll('.pm').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.t);const v=i.value.trim().replace(/^[-+]/,'');i.value=(i.value.trim().startsWith('+')?'-':'+')+v;calc()}));
@@ -286,7 +337,7 @@ const timers={};
 });
 calc();
 /* Boxes grow to fit their text, so the page (not the box) scrolls */
-const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
 document.querySelectorAll('textarea').forEach(t=>{t.addEventListener('input',()=>grow(t));grow(t)});
 const regrow=()=>document.querySelectorAll('textarea').forEach(grow);
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setTimeout(regrow,0)));
@@ -294,13 +345,53 @@ window.addEventListener('resize',regrow);
 
 $('clear').addEventListener('click',()=>{
   ['obs','act','aff','out','sal','m1','m3','m12'].forEach(id=>$(id).value='');
+  finalEdited=false;$('editedRow').hidden=true;
   calc();$('copied').textContent='';calc();
 });
 
+$('final').addEventListener('input',e=>{if(!e.isTrusted)return;finalEdited=$('final').value!==lastAuto;$('editedRow').hidden=!finalEdited});
+$('rebuild').addEventListener('click',()=>{finalEdited=false;$('editedRow').hidden=true;calc()});
 $('copy').addEventListener('click',async()=>{
   calc();
-  try{await navigator.clipboard.writeText($('final').textContent);$('copied').textContent='Copied.'}
-  catch(e){const r=document.createRange();r.selectNodeContents($('final'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('copied').textContent='Selected — copy it from the menu.'}
+  try{await navigator.clipboard.writeText($('final').value);$('copied').textContent='Copied.'}
+  catch(e){const f=$('final');f.focus();f.select();$('copied').textContent='Selected — copy it from the menu.'}
+});
+
+/* Workplace lingo: fixes spoken or pasted text in the note boxes (letters typed one at a time are left alone) */
+const NOTE=['obs','act','aff','out'];
+const ACR=[
+ [/\b(?:sense|scents)\b/gi,'SENSE'],
+ [/\bs\.?\s?r\.?\s?m\.?\s?'?s\b/gi,'SRMs'],[/\bs\.?\s?r\.?\s?m\b/gi,'SRM'],
+ [/\bp\.?\s?b\.?\s?i\b/gi,'PBI'],[/\ba\.?\s?q\b/gi,'AQ'],[/\bb\.?\s?r\b/gi,'BR'],[/\bs\.?\s?g\b/gi,'SG'],[/\br\.?\s?m\b/gi,'RM']
+];
+const UNITW=/^(hours?|hrs?|minutes?|mins?|seconds?|secs?|times|x|%|percent|per|spins?|hands?|visits?|days?|weeks?|months?|years?|yrs?|people|customers?|points?|pm|am|o'clock|games?|bets?|rounds?|members?|miles?|metres?|meters?|calls?|emails?|texts?)$/i;
+const PREW=/^(in|since|year|table|no|number|room|seat|machine|terminal|id|member|membership|card|ref|reference|account|code|pin|ext|extension|phone|tel|mobile|page|box|till|cage)$/i;
+function money(s){
+  return s.replace(/(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s*(k|grand|thousand|quid|pounds?)\b)?/gi,(m,int,dec,unit,off,str)=>{
+    const before=str.slice(0,off),after=str.slice(off+m.length);
+    if(/[£$€]\s*$/.test(before)||/[\d.,:\/\w-]$/.test(before)||/^[\d:\/]/.test(after))return m;
+    const pw=(before.match(/([A-Za-z#']+)\W*$/)||[])[1]||'',nw=(after.match(/^\s*([A-Za-z%']+)/)||[])[1]||'';
+    let v=parseFloat(int.replace(/,/g,'')+(dec||''));const u=(unit||'').toLowerCase();
+    if(u==='k'||u==='grand'||u==='thousand')v*=1000;
+    else if(!u){if(v<300||UNITW.test(nw)||PREW.test(pw)||int.replace(/,/g,'').length>7)return m}
+    return '£'+v.toLocaleString('en-GB',dec&&!u?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:2});
+  });
+}
+function lingo(s){for(const [re,to] of ACR)s=s.replace(re,to);return money(s)}
+NOTE.forEach(id=>{
+  const t=$(id);let prev=t.value,compStart=null;
+  const patch=p=>{
+    const N=t.value;let a=0;while(a<p.length&&a<N.length&&p[a]===N[a])a++;
+    let b=0;while(b<p.length-a&&b<N.length-a&&p[p.length-1-b]===N[N.length-1-b])b++;
+    if(N.slice(a,N.length-b).replace(/\s/g,'').length<2)return;
+    let s=a;while(s>0&&/\S/.test(N[s-1]))s--;let e=N.length-b;while(e<N.length&&/\S/.test(N[e]))e++;
+    const seg=N.slice(s,e),fixed=lingo(seg);
+    if(fixed!==seg){t.value=N.slice(0,s)+fixed+N.slice(e);const c=e+fixed.length-seg.length;try{t.setSelectionRange(c,c)}catch(x){}calc();if(typeof grow==='function')grow(t)}
+  };
+  t.addEventListener('beforeinput',()=>{if(compStart===null)prev=t.value});
+  t.addEventListener('compositionstart',()=>{compStart=t.value});
+  t.addEventListener('compositionend',()=>{const p=compStart;compStart=null;if(p!==null)setTimeout(()=>patch(p),0)});
+  t.addEventListener('input',e=>{if(!e.isTrusted||e.isComposing||compStart!==null)return;patch(prev)});
 });
 
 /* Speak: use the app's own microphone when it can (needs signal); otherwise open the keyboard so its microphone can be used */
@@ -322,7 +413,7 @@ document.querySelectorAll('.mic').forEach(b=>b.addEventListener('click',()=>{
   let r;try{r=new SR()}catch(e){srOK=false;keyboard(b,t);return}
   r.lang='en-GB';r.continuous=true;r.interimResults=true;
   rec=r;recBtn=b;recBox=t;recBase=t.value&&!/\s$/.test(t.value)?t.value+' ':t.value;setBtn(b,true);
-  r.onresult=e=>{if(r!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)recBase+=x[0].transcript.trim()+' ';else interim+=x[0].transcript}
+  r.onresult=e=>{if(r!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)recBase+=(NOTE.includes(t.id)?lingo(x[0].transcript.trim()):x[0].transcript.trim())+' ';else interim+=x[0].transcript}
     t.value=recBase+interim;if(!FIG.includes(t.id)&&t.id!=='sal'){t.dispatchEvent(new Event('input'))}};
   r.onerror=e=>{if(r!==rec)return;const er=e.error;finish();
     if(er==='not-allowed'||er==='service-not-allowed'){srOK=false;flash(t,'The app’s microphone isn’t available here. Tap Speak again to use your keyboard’s microphone.')}
