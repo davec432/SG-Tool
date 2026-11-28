@@ -402,7 +402,27 @@ function money(s){
     return '£'+v.toLocaleString('en-GB',dec&&!u?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:2});
   });
 }
-function lingo(s){for(const [re,to] of ACR)s=s.replace(re,to);return money(s)}
+/* place names: countries, UK nations, counties, cities and towns, major world cities */
+const PLACES="Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde|Central African Republic|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czech Republic|Czechia|Denmark|Djibouti|Dominica|Dominican Republic|DR Congo|East Timor|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|Holland|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Lucia|Samoa|San Marino|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|UAE|United Kingdom|United States|America|USA|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe|Hong Kong|Macau|Puerto Rico|Greenland|Gibraltar|Bermuda|Cayman Islands|Canary Islands|Tenerife|Lanzarote|Majorca|Mallorca|Ibiza|Menorca|Crete|Corfu|Rhodes|Sicily|Sardinia|Corsica|Bali|Dubai|Abu Dhabi|England|Scotland|Wales|Northern Ireland|Great Britain|Britain|UK|Isle of Man|Isle of Wight|Guernsey|Channel Islands|Cornwall|Devon|Dorset|Somerset|Wiltshire|Hampshire|Surrey|Kent|Sussex|East Sussex|West Sussex|Essex|Suffolk|Norfolk|Cambridgeshire|Hertfordshire|Bedfordshire|Buckinghamshire|Berkshire|Oxfordshire|Gloucestershire|Herefordshire|Worcestershire|Warwickshire|Northamptonshire|Leicestershire|Rutland|Lincolnshire|Nottinghamshire|Derbyshire|Staffordshire|Shropshire|Cheshire|Lancashire|Merseyside|Greater Manchester|Yorkshire|North Yorkshire|West Yorkshire|South Yorkshire|East Yorkshire|Cumbria|Northumberland|Durham|County Durham|Tyne and Wear|West Midlands|East Midlands|Midlands|Home Counties|Cotswolds|Lake District|Highlands|Fife|Lothian|Ayrshire|Lanarkshire|Aberdeenshire|Perthshire|Argyll|Pembrokeshire|Gwynedd|Anglesey|Snowdonia|Powys|Ceredigion|Carmarthenshire|Glamorgan|Gwent|Antrim|Armagh|Fermanagh|Londonderry|Tyrone|Europe|Asia|Africa|North America|South America|Australasia|Antarctica|Middle East|Caribbean|Scandinavia|Mediterranean|London|Birmingham|Manchester|Liverpool|Leeds|Sheffield|Bristol|Newcastle|Newcastle upon Tyne|Sunderland|Middlesbrough|Gateshead|Nottingham|Leicester|Coventry|Wolverhampton|Stoke|Stoke-on-Trent|Derby|Plymouth|Southampton|Portsmouth|Brighton|Hove|Bournemouth|Swindon|Oxford|Cambridge|Norwich|Ipswich|Colchester|Chelmsford|Southend|Luton|Milton Keynes|Northampton|Peterborough|Lincoln|Hull|York|Bradford|Wakefield|Huddersfield|Halifax|Doncaster|Rotherham|Barnsley|Harrogate|Scarborough|Blackpool|Preston|Blackburn|Burnley|Bolton|Wigan|Warrington|Stockport|Oldham|Rochdale|Salford|Chester|Crewe|Carlisle|Lancaster|Darlington|Hartlepool|Exeter|Torquay|Truro|Gloucester|Cheltenham|Worcester|Hereford|Shrewsbury|Telford|Stafford|Walsall|Dudley|Solihull|Nuneaton|Leamington Spa|Stratford-upon-Avon|Watford|Slough|Maidenhead|Windsor|Guildford|Woking|Crawley|Croydon|Kingston|Canterbury|Maidstone|Dover|Folkestone|Margate|Ramsgate|Eastbourne|Hastings|Worthing|Chichester|Winchester|Salisbury|Basingstoke|Weymouth|Poole|Taunton|Yeovil|Bridgwater|Mansfield|Chesterfield|Grimsby|Scunthorpe|Kettering|Corby|Bedford|Stevenage|St Albans|Hemel Hempstead|Harlow|Basildon|Southend-on-Sea|Great Yarmouth|King's Lynn|Lowestoft|Edinburgh|Glasgow|Aberdeen|Dundee|Inverness|Stirling|Perth|Paisley|Kilmarnock|Ayr|Falkirk|Livingston|Cardiff|Swansea|Newport|Wrexham|Bangor|Aberystwyth|Llandudno|Belfast|Derry|Lisburn|Newry|Westminster|Camden|Hackney|Islington|Brixton|Soho|Mayfair|Kensington|Chelsea|Greenwich|Wembley|Stratford|Canary Wharf|Leytonstone|Ilford|Romford|Enfield|Harrow|Hounslow|Ealing|Lewisham|Bromley|Sutton|Wimbledon|Paris|Madrid|Barcelona|Rome|Milan|Venice|Florence|Naples|Berlin|Munich|Frankfurt|Hamburg|Amsterdam|Brussels|Vienna|Prague|Budapest|Warsaw|Krakow|Lisbon|Porto|Athens|Istanbul|Moscow|Kyiv|Kiev|Copenhagen|Stockholm|Oslo|Helsinki|Reykjavik|Dublin|Cork|Galway|Zurich|Geneva|Monte Carlo|Marbella|Benidorm|Malaga|Alicante|Seville|Valencia|New York|Las Vegas|Los Angeles|San Francisco|Chicago|Miami|Orlando|Boston|Washington|Toronto|Vancouver|Montreal|Mexico City|Cancun|Rio de Janeiro|Buenos Aires|Sydney|Melbourne|Brisbane|Auckland|Tokyo|Beijing|Shanghai|Bangkok|Delhi|New Delhi|Mumbai|Karachi|Lahore|Islamabad|Dhaka|Doha|Riyadh|Cairo|Lagos|Nairobi|Cape Town|Johannesburg|Marrakech".split('|');
+const PLACE_MAP=new Map(PLACES.map(p=>[p.toLowerCase(),p]));
+const PLACE_RE=new RegExp('(^|[^A-Za-z\'-])('+PLACES.slice().sort((a,b)=>b.length-a.length).map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![A-Za-z\'-])','gi');
+function places(s){return s.replace(PLACE_RE,(m,pre,p)=>pre+(PLACE_MAP.get(p.toLowerCase())||p))}
+function lingo(s){for(const [re,to] of ACR)s=s.replace(re,to);return money(places(s))}
+/* Capitals for dictated phrases: start sentences with a capital, lower-case stray capitals mid-sentence */
+const KEEP=new Set(['I',"I'm","I've","I'll","I'd",'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','January','February','March','April','June','July','August','September','October','November','December','Christmas','Easter','English','British','Scottish','Welsh','Irish','European','Mr','Mrs','Ms','Miss','Dr','Customer']);
+const TITLE=/^(mr|mrs|ms|miss|dr)\.?$/i;
+function caps(seg,before){
+  let start=!before.trim()||/[.!?]\s*$|\n\s*$/.test(before),prev=(before.match(/([A-Za-z.]+)\s*$/)||[])[1]||'';
+  return seg.replace(/[A-Za-z][A-Za-z']*|[.!?]|\n/g,tok=>{
+    if(/^[.!?\n]$/.test(tok)){start=true;return tok}
+    let w=tok;
+    if(w==='i'||/^i'(m|ve|ll|d)$/i.test(w))w='I'+w.slice(1);
+    else if(start)w=w[0].toUpperCase()+w.slice(1);
+    else if(/^[A-Z][a-z']+$/.test(w)&&!KEEP.has(w)&&!TITLE.test(prev)&&!(w==='United'||(prev==='United'&&/^(States|Kingdom)$/.test(w))))w=w.toLowerCase();
+    start=false;prev=tok;return w;
+  });
+}
+function spoken2(seg,before){return lingo(caps(seg,before))}
 NOTE.forEach(id=>{
   const t=$(id);let prev=t.value,compStart=null;
   const patch=p=>{
@@ -410,7 +430,7 @@ NOTE.forEach(id=>{
     let b=0;while(b<p.length-a&&b<N.length-a&&p[p.length-1-b]===N[N.length-1-b])b++;
     if(N.slice(a,N.length-b).replace(/\s/g,'').length<2)return;
     let s=a;while(s>0&&/\S/.test(N[s-1]))s--;let e=N.length-b;while(e<N.length&&/\S/.test(N[e]))e++;
-    const seg=N.slice(s,e),fixed=lingo(seg);
+    const seg=N.slice(s,e),fixed=/\S\s+\S/.test(seg.trim())?spoken2(seg,N.slice(0,s)):lingo(seg);
     if(fixed!==seg){t.value=N.slice(0,s)+fixed+N.slice(e);const c=e+fixed.length-seg.length;try{t.setSelectionRange(c,c)}catch(x){}calc();if(typeof grow==='function')grow(t)}
   };
   t.addEventListener('beforeinput',()=>{if(compStart===null)prev=t.value});
@@ -438,7 +458,7 @@ document.querySelectorAll('.mic').forEach(b=>b.addEventListener('click',()=>{
   let r;try{r=new SR()}catch(e){srOK=false;keyboard(b,t);return}
   r.lang='en-GB';r.continuous=true;r.interimResults=true;
   rec=r;recBtn=b;recBox=t;recBase=t.value&&!/\s$/.test(t.value)?t.value+' ':t.value;setBtn(b,true);
-  r.onresult=e=>{if(r!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)recBase+=(NOTE.includes(t.id)?lingo(x[0].transcript.trim()):x[0].transcript.trim())+' ';else interim+=x[0].transcript}
+  r.onresult=e=>{if(r!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)recBase+=(NOTE.includes(t.id)?spoken2(x[0].transcript.trim(),recBase):x[0].transcript.trim())+' ';else interim+=x[0].transcript}
     t.value=recBase+interim;if(!FIG.includes(t.id)&&t.id!=='sal'){t.dispatchEvent(new Event('input'))}};
   r.onerror=e=>{if(r!==rec)return;const er=e.error;finish();
     if(er==='not-allowed'||er==='service-not-allowed'){srOK=false;flash(t,'The app’s microphone isn’t available here. Tap Speak again to use your keyboard’s microphone.')}
