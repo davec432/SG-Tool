@@ -214,12 +214,37 @@ function renderButtons(){
     const m=document.createElement('span');m.className='note';m.setAttribute('role','status');row.appendChild(m);
   });
 }
+/* remember where the cursor was in each note box */
+const caret={};
+['obs','act','aff','out'].forEach(id=>{
+  const t=$(id),save=()=>{caret[id]={s:t.selectionStart,e:t.selectionEnd}};
+  ['keyup','click','select','input','focus'].forEach(ev=>t.addEventListener(ev,e=>{if(e.isTrusted)setTimeout(save,0)}));
+  t.addEventListener('blur',save);
+});
 function addText(d,row){
   const c=cfg(d),o=$(d.box),t=(c.text||'').trim(),msg=row.querySelector('.note');
   if(!t)return;
   if(o.value.includes(t)){msg.textContent='Already added.';return}
-  const v=o.value.trim();
-  o.value=!v?t:d.mode==='start'?t+' '+v:d.mode==='para'?v+'\n\n'+t:v+' '+t;
+  const v=o.value,cur=caret[d.box];
+  let out,pos;
+  if(cur&&v.trim()){
+    const s=Math.min(cur.s,v.length),e=Math.min(cur.e,v.length);
+    let before=v.slice(0,s),after=v.slice(e),ins=t;
+    if(d.mode==='para'){
+      if(before.trim())before=before.replace(/\s*$/,'')+'\n\n';else before='';
+      if(after.trim())ins=ins+'\n\n',after=after.replace(/^\s*/,'');
+    }else{
+      if(before&&!/\s$/.test(before))ins=' '+ins;
+      if(after&&!/^\s/.test(after))ins=ins+' ';
+    }
+    out=before+ins+after;pos=(before+ins).length;
+  }else{
+    const w=v.trim();
+    out=!w?t:d.mode==='start'?t+' '+w:d.mode==='para'?w+'\n\n'+t:w+' '+t;
+    pos=d.mode==='start'&&w?t.length:out.length;
+  }
+  o.value=out;try{o.setSelectionRange(pos,pos)}catch(x){}
+  caret[d.box]={s:pos,e:pos};
   msg.textContent='Added.';calc();setTimeout(()=>{msg.textContent=''},3000);
   if(typeof grow==='function')grow(o);
 }
@@ -344,7 +369,7 @@ document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>se
 window.addEventListener('resize',regrow);
 
 $('clear').addEventListener('click',()=>{
-  ['obs','act','aff','out','sal','m1','m3','m12'].forEach(id=>$(id).value='');
+  ['obs','act','aff','out','sal','m1','m3','m12'].forEach(id=>$(id).value='');for(const k in caret)delete caret[k];
   finalEdited=false;$('editedRow').hidden=true;
   calc();$('copied').textContent='';calc();
 });
